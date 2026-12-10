@@ -1,0 +1,118 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=26mm,right=26mm,top=24mm,bottom=24mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,unicode-math,booktabs,longtable,array,calc}
+\usepackage{fancyhdr,xcolor,parskip,etoolbox,enumitem,titlesec,fancyvrb}
+\usepackage{hyperref,bookmark}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont[Scale=0.88]{Latin Modern Mono}
+\setmathfont{Latin Modern Math}
+\definecolor{navy}{HTML}{163952}
+\definecolor{accent}{HTML}{026D71}
+\definecolor{ink}{HTML}{172A3A}
+\definecolor{faint}{HTML}{607888}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdfauthor={Yusuke Saito},pdftitle={A187189 / Rook tours as polynomials in two board dimensions}}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\currentid}{OEIS A187189}
+\fancyhead[L]{\sffamily\footnotesize\color{faint} INTEGER SEQUENCES \enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\sffamily\footnotesize\color{accent}\currentid}
+\fancyfoot[L]{\sffamily\footnotesize\color{faint} YUSUKE SAITO \enspace / \enspace 10 DECEMBER 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \headrulewidth\hfill}}
+\setlist{leftmargin=1.6em,itemsep=2pt,topsep=4pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}}
+\setcounter{secnumdepth}{-1}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{navy}}{}{0pt}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{7pt}{2pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\renewcommand{\arraystretch}{1.12}
+\AtBeginEnvironment{longtable}{\small}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\small}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\widowpenalty=9000\clubpenalty=9000
+\raggedbottom
+\begin{document}\color{ink}
+\phantomsection\pdfbookmark[0]{A187189 / Rook tours as polynomials in two board dimensions}{paper}
+\begin{center}
+{\small\sffamily\color{accent} \href{https://oeis.org/A187189}{OEIS A187189} \quad / \quad \href{https://github.com/retortpasta/oeis-a187189/blob/main/verify.py}{Verification program} \quad / \quad \href{https://github.com/retortpasta/integer-sequence-proofs}{Collection}}\par
+{\Large\bfseries\color{navy} Rook tours as polynomials in two board dimensions}\par
+{\normalsize Yusuke Saito \quad {\small\sffamily\color{faint} AI-assisted with OpenAI Codex \enspace / \enspace Unrefereed}}\par
+\end{center}
+R. H. Hardin's \href{https://oeis.org/A187189}{OEIS A187189} lists empirical counts of tours with one through eight visited squares on a square board. A tour here is an ordered list of distinct squares. Consecutive squares share a row or column. The starting square counts as the first turn. Only landing squares are marked.
+
+\textbf{Theorem.} Let \(R_n(h,w)\) count such lists of length \(n\) on a board of height \(h\) and width \(w\). For every \(n\ge1\) it is a polynomial of total degree \(n+1\) with nonnegative integer coefficients in the product falling-factorial basis. Its square specialization starts with
+
+\[
+R_n(k,k)=2^{n-1}k^{n+1}-\big((n-2)2^n+2\big)k^n+
+\text{terms of degree at most }n-1.
+\]
+
+We prove all eight listed polynomials and give the next one.
+
+\subsection{Keeping only equality patterns}
+
+Replace the row names in a tour by \(0,1,\ldots\) in order of first appearance. Independently do the same for columns. Starting from \((0,0)\), every next pair changes exactly one coordinate. If \(r\) row labels are in use, the new row may be any label from \(0\) through \(r\), with \(r\) creating a new label. The same rule applies to columns. Skip any pair already visited. This procedure generates each possible pattern once, by its unique successive prefixes.
+
+Let \(C_n(r,s)\) count the resulting patterns with \(r\) row labels and \(s\) column labels. Each pattern admits exactly \((h)_r(w)_s\) choices of distinct actual row and column names, where \((a)_b=a(a-1)\cdots(a-b+1)\). Thus
+
+\[
+R_n(h,w)=\sum_{r,s} C_n(r,s)(h)_r(w)_s .
+\]
+
+This works even when a board is too small because the corresponding products vanish. Each step introduces at most one new label, so \(r+s\le n+1\). Introducing a new label at every step contributes the degree-\(n+1\) part \(hw(h+w)^{n-1}\).
+
+\subsection{The second leading coefficient}
+
+Fix one of the \(2^{n-1}\) words recording the coordinate chosen at each move. Introduce a row and column variable for the first square and one fresh variable for the chosen coordinate at every step. Initially allow all \(k^{n+1}\) assignments. Bad assignments are those in which some two positions coincide, including successive positions.
+
+If both kinds of move occur between two positions, coincidence imposes two independent equalities and affects only degrees at most \(n-1\). If the intervening moves are all of one kind, coincidence imposes one equality between two distinct variables. These single equalities are pairwise different. In the subsequence of variables for a particular axis, the pair is indexed by the number of changes of that axis up to each endpoint. The first and last changes in the intervening run therefore recover the two positions uniquely. Two distinct single equalities have joint codimension two. These statements can be used directly in inclusion-exclusion, since any conjunction of equalities has exactly \(k^c\) assignments for \(c\) equivalence classes.
+
+For a separation of \(d\) moves there are \(n-d\) choices of endpoints and \(2^{n-d}\) words with the intervening moves all of one kind. The coefficient subtracted from degree \(n\) is therefore
+
+\[
+\sum_{d=1}^{n-1}(n-d)2^{n-d}=(n-2)2^n+2.
+\]
+
+Every accepted assignment determines its move word uniquely, since consecutive squares are different. This proves the coefficient formula.
+
+\subsection{Polynomial certificate}
+
+Each row below lists coefficients of \(R_n(k,k)/k^2\) in increasing degree. The middle column counts equality patterns before assigning board coordinates. The seventh row uses \(k\) for the board size throughout, resolving the variable switch in the source formula.
+
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3636}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3636}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2727}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Patterns
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Coefficients
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 1 & 1 \\
+2 & 2 & −2, 2 \\
+3 & 4 & 6, −10, 4 \\
+4 & 10 & −22, 48, −34, 8 \\
+5 & 30 & 92, −238, 228, −98, 16 \\
+6 & 104 & −428, 1234, −1426, 846, −258, 32 \\
+7 & 402 & 2224, −6788, 8770, −6346, 2718, −642, 64 \\
+8 & 1716 & −13252, 40894, −55218, 44586, −23556, 7956, −1538, 128 \\
+9 & 7994 & 93456, −283180, 376702, −311122, 183094, −77460, 21840, −3586, 256 \\
+\end{longtable}
+
+Run \texttt{python3\ verify.py} on Python 3.10 or later. It enumerates the patterns and expands the products symbolically by integer convolution. For a separate check it enumerates walks directly on boards with sides one through four.
+
+\subsection{Sources and scope}
+
+The \href{https://oeis.org/A187189}{table dated 6 March 2011} and rows such as \href{https://oeis.org/A187195}{A187195} are the sources of the empirical square-board targets. Searches on 10 December 2026 for those identifiers, short rook tours and simple paths on rook graphs, including GitHub issues and Left to Solve pull requests, did not locate a proof of this set of formulas together with the general second coefficient. This is a limited check. No priority claim is made.
+\end{document}
